@@ -1,6 +1,11 @@
 # Module Library Block
 Once installed in a course it will allow course administrators to copy pre-defined templates of modules (activities and assessments) to any topic of the course.
 
+Full documentation, with screenshots: https://open-source-learning.github.io/moodle-block_modlib/
+
+## Requirements
+Moodle 4.5.
+
 ## Site Settings
 In the site administration you will have to select an existing course category to be the template category. All courses related to that category will be available as Template Courses in the settings of the block.
 Once a Template Category has been chosen a second settings will allow to define a default Template Course which will be used by default when the Modue Library block is first added to a course. Once installed the course administrator may change the Template Course in the block settings.
@@ -24,8 +29,8 @@ Added modules or sections may then be treated like any other module or section.
 To copy one or more of the available elements first select them using the checkboxes. Then chose a section where you want the elemnts(s) to be installed.
 When the installation is complete the page will reload.
 
-Please note: A template module will be copied incuding all of its data if present.
+Please note: if a template contains learners' work, such as forum posts, it is copied too when the person installing it is allowed to restore user data (`moodle/restore:userinfo`), as administrators and managers are by default.
 
 
 ----
-v.1.1 2020-01-23
+v2.0.0 2026-12-23
