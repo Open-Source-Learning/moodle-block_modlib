@@ -32,7 +32,6 @@ Feature: Adding and configuring Content Creation blocks
     And I press "Save changes"
     And I log out
 
-
   @javascript
   Scenario: When installed the Content Creation (modlib) it can be seen
     When I log in as "teacher1"
