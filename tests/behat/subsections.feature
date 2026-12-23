@@ -76,3 +76,17 @@ Feature: Installing templates that use subsections from the module library
     And "Unit A" "activity" should exist in the "#section-2" "css_element"
     And I should see "Existing page" in the "Existing unit" "activity"
     And "Existing unit" "activity" should exist in the "#section-3" "css_element"
+
+  Scenario: Install a whole section containing a subsection into a course with fewer sections than the template
+    Given I am on "Short course" course homepage
+    And I add the "Module Library" block
+    And I configure the "Module Library" block
+    And I set the field "Template Course" to "Template Course 1"
+    And I press "Save changes"
+    When I click on "input.template_section[name='Section 3']" "css_element" in the ".block_modlib" "css_element"
+    And I press "Select a topic/section AFTER which the selected template(s) will be installed"
+    And I click on "Topic 1" "text" in the ".dropdown-menu.modlib-sections" "css_element"
+    Then I should see "Section 3" in the "#section-2" "css_element"
+    And "Unit B" "activity" should exist in the "#section-2" "css_element"
+    And I should see "Page in unit B" in the "Unit B" "activity"
+    And "#section-4" "css_element" should not exist

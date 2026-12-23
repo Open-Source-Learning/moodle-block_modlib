@@ -172,14 +172,20 @@ function install_section(int $targetsid, block_base $block_instance, int $templa
     } else {
         move_section_to($course, $templatesection->section, $insertaftersection->section + 1);
         // In case the target course has less sections than the position of the backup section, empty sections between
-        // this and the position of the restored section have been automatically inserted and are now deleted again
-        // As they will have all higher IDs than the ID of the newly inserted section lets delete these...
+        // this and the position of the restored section have been automatically inserted and are now deleted again.
+        // Sections delegated to a module (e.g. subsections) were restored with their content and must be kept.
         $newsection = $DB->get_record('course_sections', array('course' => $course->id,
             'section' => $insertaftersection->section + 1));
-        $targetsections = $DB->get_records('course_sections', array('course' => $course->id));
+        rebuild_course_cache($course->id, true);
+        // Delete from the end, as the sections following a deleted section are renumbered.
+        $targetsections = $DB->get_records('course_sections', array('course' => $course->id), 'section DESC');
         foreach ($targetsections as $targetsection) {
-            if ($targetsection->id > $newsection->id) {
-                $DB->delete_records('course_sections', array('id' => $targetsection->id));
+            $ispadding = !isset($coursesections[$targetsection->id])
+                && $targetsection->id != $newsection->id
+                && empty($targetsection->component)
+                && empty($targetsection->sequence);
+            if ($ispadding) {
+                course_delete_section($course, (int) $targetsection->section, false);
             }
         }
     }
