@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module Library block for Moodle: documentation</title>
+  <meta name="description" content="How to set up and use the Module Library block, which copies ready-made activities, subsections and whole sections from a template course into any Moodle course.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div>
+    <h1>Module Library block</h1>
+    <p>A Moodle block that copies ready-made activities, subsections and whole sections from a template course into the course you're editing.</p>
+    <p class="meta">Component: <code>block_modlib</code> · Tested on Moodle 4.5 · <a href="https://github.com/Open-Source-Learning/moodle-block_modlib">Source code</a></p>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <p>Overview</p>
+    <a href="#what">What it does</a>
+    <a href="#install">Installation</a>
+    <p>For administrators</p>
+    <a href="#template">Build a template course</a>
+    <a href="#settings">Choose the template category</a>
+    <p>For teachers</p>
+    <a href="#add">Add the block</a>
+    <a href="#activities">Copy activities</a>
+    <a href="#subsections">Copy a subsection</a>
+    <a href="#sections">Copy a whole section</a>
+    <p>Reference</p>
+    <a href="#reference">Settings</a>
+    <a href="#permissions">Permissions</a>
+    <a href="#copied">What gets copied</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+  </nav>
+
+  <main>
+    <section id="what">
+      <h2>What it does</h2>
+      <p>Many courses need the same building blocks: a welcome page, a question forum, a standard unit layout, an end of course quiz. The Module Library block keeps them in one place, so teachers can add them to a course without rebuilding them each time.</p>
+      <p>An administrator puts the reusable content in an ordinary Moodle course, called a <strong>template course</strong>. Teachers add the block to their own course and choose a template course. The block then lists what's in it, and they can copy:</p>
+      <ul>
+        <li><strong>activities and resources</strong>, one or several at a time, into any section</li>
+        <li><strong>subsections</strong>, with everything inside them</li>
+        <li><strong>whole sections</strong>, which are added as new sections.</li>
+      </ul>
+      <p>Everything copied is independent of the template. Teachers can change it freely, and later changes to the template course don't affect copies already made.</p>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <p>This guide describes the <code>QMPLUS-1851</code> branch, which is tested automatically on Moodle 4.5 with PHP 8.1 and 8.3, on PostgreSQL and MariaDB. The <code>master</code> branch is older and doesn't include the subsection support described here.</p>
+      <ol>
+        <li>Put the code in the <code>blocks/modlib</code> folder of your Moodle site.</li>
+        <li>Log in as an administrator and follow the prompts to finish the installation.</li>
+        <li>Build a template course and choose its category, as described below.</li>
+      </ol>
+      <p>To install with Git from the command line:</p>
+<pre><code>cd /path/to/moodle
+git clone -b QMPLUS-1851 https://github.com/Open-Source-Learning/moodle-block_modlib.git blocks/modlib
+php admin/cli/upgrade.php</code></pre>
+    </section>
+
+    <section id="template">
+      <h2>Build a template course</h2>
+      <p>A template course is a normal course, kept in a course category set aside for templates. You can have several, for example one for each faculty or type of course.</p>
+      <ol>
+        <li>Create a course category for your templates.</li>
+        <li>Create a course in it.</li>
+        <li>Add the activities and resources you want to share, grouped into sections. Give each section a clear name, because the names appear in the block.</li>
+      </ol>
+      <figure>
+        <a href="images/template-course.png"><img src="images/template-course.png" alt="A template course with three sections: Start here, Unit template, which contains a subsection called Practical activity, and Wrapping up" width="1660" height="1868" loading="lazy"></a>
+        <figcaption>An example template course. The rest of this guide uses it.</figcaption>
+      </figure>
+      <p>The block doesn't list everything in the course:</p>
+      <ul>
+        <li>The first section, usually called <em>General</em>, is never listed.</li>
+        <li>Hidden sections and empty sections aren't listed. Hiding a section is a handy way to work on a template before sharing it.</li>
+        <li>Hidden activities <em>are</em> listed if their section is visible.</li>
+      </ul>
+      <p>Teachers don't need to be enrolled in the template course to copy from it, so don't keep anything there that they shouldn't see.</p>
+    </section>
+
+    <section id="settings">
+      <h2>Choose the template category</h2>
+      <ol>
+        <li>Go to <em>Site administration › Plugins › Blocks › Module Library</em>.</li>
+        <li>Set <strong>Course category for module templates</strong> to the category holding your template courses, and save.</li>
+        <li>The <strong>Default Template Course</strong> list now shows the courses in that category. Choose one if you want it to be preselected for teachers, and save again.</li>
+      </ol>
+      <figure>
+        <a href="images/admin-settings.png"><img src="images/admin-settings.png" alt="The Module Library settings, with the category set to Course templates and the default set to Standard course template" width="1802" height="560" loading="lazy"></a>
+        <figcaption>The site-wide settings.</figcaption>
+      </figure>
+      <p>Only courses directly in the chosen category are offered. Courses in its subcategories aren't.</p>
+    </section>
+
+    <section id="add">
+      <h2>Add the block to a course</h2>
+      <ol>
+        <li>Open your course and turn on <strong>Edit mode</strong>.</li>
+        <li>Open the block drawer, select <strong>Add a block</strong>, then <strong>Module Library</strong>.</li>
+        <li>From the block's menu, select <strong>Configure Module Library block</strong>.</li>
+        <li>Choose a <strong>Template Course</strong> and save.</li>
+      </ol>
+      <figure class="medium">
+        <a href="images/configure-block.png"><img src="images/configure-block.png" alt="The Configure Module Library block window, with Standard course template chosen as the template course" width="1632" height="852" loading="lazy"></a>
+        <figcaption>Choosing a template course.</figcaption>
+      </figure>
+      <div class="note">
+        <p><strong>Save the block's settings even if the right course is already chosen.</strong> If the site has a default template course, the block lists its contents straight away, but nothing can be copied until you've saved the settings once.</p>
+      </div>
+      <div class="beside">
+        <div>
+          <p>The block now lists the template course. Section names are in bold, with their activities underneath.</p>
+          <p>A subsection appears twice: as an item in the section it belongs to, and as a heading of its own further down, where you can pick out individual activities from inside it.</p>
+          <p>The block's contents only show in edit mode, so students don't see the library. You can switch to another template course at any time without affecting anything you've already copied.</p>
+        </div>
+        <figure>
+          <a href="images/library.png"><img src="images/library.png" alt="The Module Library block listing the sections and activities of the template course, each with a tick box" width="636" height="1414" loading="lazy"></a>
+          <figcaption>The block, ready to use.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="activities">
+      <h2>Copy activities into a section</h2>
+      <div class="beside">
+        <div>
+          <p>In this example, a teacher adds a welcome page and a question forum to the Introduction section of a course.</p>
+          <ol>
+            <li>Tick the activities you want.</li>
+            <li>Select <strong>Select a topic/section to install into</strong>.</li>
+            <li>Choose a section. Copying starts straight away, and the page reloads when it's done.</li>
+          </ol>
+          <p>The list shows each section's name with its position in the course, such as <em>Introduction (Topic 1)</em>. <em>Topic 0</em> is the General section at the top.</p>
+          <p>You can also copy activities into a subsection that's already in your course.</p>
+        </div>
+        <figure>
+          <a href="images/choose-activities.png"><img src="images/choose-activities.png" alt="The block with a page and a forum ticked, and the list of sections to install into open" width="636" height="1626" loading="lazy"></a>
+          <figcaption>Two activities ticked, and the list of sections open.</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <a href="images/activities-installed.png"><img src="images/activities-installed.png" alt="The course page, with the page and forum now in the Introduction section and the block on the right" width="2592" height="2318" loading="lazy"></a>
+        <figcaption>The new activities are added to the end of the section.</figcaption>
+      </figure>
+    </section>
+
+    <section id="subsections">
+      <h2>Copy a subsection</h2>
+      <div class="beside">
+        <div>
+          <p>Subsections let you group activities inside a section. Copying one brings everything inside it too.</p>
+          <ol>
+            <li>Tick the item labelled <strong>Subsection</strong>.</li>
+            <li>Select <strong>Select a topic/section to install into</strong>.</li>
+            <li>Choose a section.</li>
+          </ol>
+          <p>Moodle doesn't allow a subsection inside another subsection, so while one is ticked, the list leaves out any subsections in your course.</p>
+          <p>To copy just one activity out of a subsection, find the subsection's own heading further down the block and tick the activity there.</p>
+        </div>
+        <figure>
+          <a href="images/choose-subsection.png"><img src="images/choose-subsection.png" alt="The block with the Practical activity subsection ticked, and the list of sections open" width="636" height="1626" loading="lazy"></a>
+          <figcaption>A subsection ticked, and the list of sections open.</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <a href="images/subsection-installed.png"><img src="images/subsection-installed.png" alt="The Evacuation section, now containing the Practical activity subsection with its page and assignment" width="1660" height="2332" loading="lazy"></a>
+        <figcaption>The subsection arrives with its page and assignment.</figcaption>
+      </figure>
+    </section>
+
+    <section id="sections">
+      <h2>Copy a whole section</h2>
+      <div class="beside">
+        <div>
+          <p>Copying a whole section adds a new section to your course, with its name, activities and subsections.</p>
+          <ol>
+            <li>Tick the box next to the section's name. Its activities are ticked for you, and individual activities can't be changed while a whole section is selected.</li>
+            <li>The button changes to <strong>Select a topic/section to install after</strong>. Select it.</li>
+            <li>Choose the section that the new one should follow.</li>
+          </ol>
+          <p>Nothing already in your course is replaced. Sections after the new one move down.</p>
+        </div>
+        <figure>
+          <a href="images/choose-section.png"><img src="images/choose-section.png" alt="The block with the Wrapping up section ticked, and the list of sections to install after open" width="636" height="1626" loading="lazy"></a>
+          <figcaption>A whole section ticked, and the list of sections open.</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <a href="images/section-installed.png"><img src="images/section-installed.png" alt="The course with a new Wrapping up section at the end, containing a quiz and a feedback activity" width="1660" height="3002" loading="lazy"></a>
+        <figcaption>The new section follows Evacuation, the section chosen from the list.</figcaption>
+      </figure>
+    </section>
+
+    <section id="reference">
+      <h2>Settings</h2>
+      <div class="table">
+      <table>
+        <thead><tr><th>Setting</th><th>Where</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Course category for module templates</td><td>Site administration</td><td>The category whose courses can be used as template courses.</td></tr>
+          <tr><td>Default Template Course</td><td>Site administration</td><td>The template course preselected in new blocks. Only appears once a category has been saved.</td></tr>
+          <tr><td>Template Course</td><td>Block settings</td><td>The template course this block copies from.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="permissions">
+      <h2>Permissions</h2>
+      <div class="table">
+      <table>
+        <thead><tr><th>Capability</th><th>Needed to</th><th>Given by default to</th></tr></thead>
+        <tbody>
+          <tr><td><code>block/modlib:addinstance</code></td><td>Add the block to a course</td><td>Editing teachers and managers</td></tr>
+          <tr><td><code>moodle/restore:restoreactivity</code></td><td>Copy activities and subsections</td><td>Editing teachers and managers</td></tr>
+          <tr><td><code>moodle/restore:restoresection</code></td><td>Copy whole sections</td><td>Editing teachers and managers</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The two restore capabilities are part of Moodle itself, and are checked in the course being copied into.</p>
+    </section>
+
+    <section id="copied">
+      <h2>What gets copied</h2>
+      <p>The block uses Moodle's own backup and restore, so activities arrive with their settings and content, as they would if you backed them up and restored them.</p>
+      <div class="note">
+        <p><strong>Keep learner activity out of template courses.</strong> If a template contains learners' work, such as forum posts, it's copied too when the person copying is allowed to restore user data (<code>moodle/restore:userinfo</code>), as administrators and managers are by default. Editing teachers don't have that capability by default, so their copies leave it out.</p>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>Troubleshooting</h2>
+      <details>
+        <summary>The block says "No Template selected!"</summary>
+        <p>No template course has been chosen. Configure the block and choose one. If the list is empty, ask an administrator to check the template category in the site settings.</p>
+      </details>
+      <details>
+        <summary>"Please wait…" appears, then nothing is copied</summary>
+        <p>The block doesn't show a message when copying fails. The usual cause is that its settings have never been saved: configure the block, check the template course and save. If that doesn't help, check that you have the permissions listed above, then ask an administrator to look at the server's error log.</p>
+      </details>
+      <details>
+        <summary>A template course isn't in the list</summary>
+        <p>It must be directly in the category chosen in the site settings, not in a subcategory.</p>
+      </details>
+      <details>
+        <summary>A section of the template course is missing from the block</summary>
+        <p>Check that it's visible and has at least one activity. The General section is never listed.</p>
+      </details>
+      <details>
+        <summary>The block is empty</summary>
+        <p>Turn on edit mode. The library only appears while you're editing.</p>
+      </details>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>The Module Library block is free software, licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License</a>, version 3 or later.</p>
+</footer>
+
+</body>
+</html>
