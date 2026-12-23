@@ -1,0 +1,29 @@
+# camp listing manifest: descriptive content for the plugin's page.
+# camp ingests this file at each tagged release.
+# Schema: https://camp-registry.org/schema/listing.schema.json
+name: Module Library
+summary: Copy ready-made activities, subsections and whole sections from a template course into any course.
+description: |
+  Keep the building blocks your courses share in a template course, and let
+  teachers copy what they need from a block on their own course page.
+
+  - Copy one or several activities into any section
+  - Copy a subsection with everything inside it
+  - Add whole sections, with their activities and subsections
+  - Use as many template courses as you like, kept in one course category
+  - Teachers don't need access to the template course
+  - Copies are independent, so later template changes don't affect them
+labels:
+  - fully-free
+category: authoring
+screenshots:
+  - path: .camp/screenshots/activities-installed.png
+    caption: A course with the block, after copying two activities
+  - path: .camp/screenshots/library.png
+    caption: The block, listing the contents of a template course
+  - path: .camp/screenshots/choose-activities.png
+    caption: Choosing activities and the section to copy them into
+  - path: .camp/screenshots/section-installed.png
+    caption: A course after copying a subsection and a whole section
+links:
+  docs: https://open-source-learning.github.io/moodle-block_modlib/
