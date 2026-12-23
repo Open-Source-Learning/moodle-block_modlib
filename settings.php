@@ -31,7 +31,7 @@ if ($ADMIN->fulltree) {
     $default = "Templates";
 
     // Get all course categories as options and show a drop down menu.
-    $options = array();
+    $options = [];
     $categories = $DB->get_records('course_categories', null, 'name');
     foreach ($categories as $category) {
         $options[$category->id] = $category->name;
@@ -45,7 +45,7 @@ if ($ADMIN->fulltree) {
         $default = 0;
 
         // Get all courses from the selected template course category as options and show a drop down menu.
-        $options = array();
+        $options = [];
         $sql = "select c.* from {course} c join {course_categories} cc on cc.id = c.category where cc.id = '$templatecatid'";
         $tcourses = $DB->get_records_sql($sql);
         $options[$default] = '';

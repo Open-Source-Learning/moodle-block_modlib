@@ -22,13 +22,12 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class block_modlib extends block_base {
-
     /**
      * Config?
      *
      * @return bool
      */
-    public function has_config() : bool {
+    public function has_config(): bool {
         return true;
     }
 
@@ -38,7 +37,7 @@ class block_modlib extends block_base {
      * @return void
      * @throws coding_exception
      */
-    public function init() : void {
+    public function init(): void {
         $this->title = get_string('pluginname', 'block_modlib');
     }
 
@@ -49,16 +48,16 @@ class block_modlib extends block_base {
      * @throws coding_exception
      * @throws dml_exception
      */
-    public function get_content() : object {
+    public function get_content(): object {
 
         // Only show this when the user is editing.
         if (!$this->page->user_is_editing()) {
-            $this->content = new stdClass;
+            $this->content = new stdClass();
             $this->content->text = '';
         } else {
-            $this->page->requires->js_call_amd('block_modlib/install_templates', 'init', array());
+            $this->page->requires->js_call_amd('block_modlib/install_templates', 'init', []);
 
-            $this->content = new stdClass;
+            $this->content = new stdClass();
             $this->content->text = $this->get_library_modules();
         }
         $this->content->footer = '';
@@ -72,22 +71,22 @@ class block_modlib extends block_base {
      * @throws coding_exception
      * @throws dml_exception
      */
-    public function get_library_modules() : string {
+    public function get_library_modules(): string {
         global $DB;
 
         // The ID of the 'Template Course' course.
         $libcourseid = $this->config->template_course ?? get_config('block_modlib', 'defaulttemplate');
 
-        $result = array();
+        $result = [];
         // The ID of the sections of that course.
-        $sections = $DB->get_records('course_sections', array('course' => $libcourseid));
+        $sections = $DB->get_records('course_sections', ['course' => $libcourseid]);
         foreach ($sections as $section) {
             if ($section->sequence != '' && $section->visible != 0) {
                 // Get the modules.
-                $section->modules = $DB->get_records('course_modules', array(
+                $section->modules = $DB->get_records('course_modules', [
                     'course' => $libcourseid,
-                    'section' => $section->id
-                ));
+                    'section' => $section->id,
+                ]);
                 $result[] = $section;
             }
         }
@@ -108,22 +107,22 @@ class block_modlib extends block_base {
      * @throws coding_exception
      * @throws dml_exception
      */
-    public function render_modules(array $sections) :string {
+    public function render_modules(array $sections): string {
         global $CFG, $DB;
         $o = '';
         // Create a modal dialog that will be shown when installing modules.
-        $o .= html_writer::start_tag('div', array(
+        $o .= html_writer::start_tag('div', [
             'id' => 'modlib-spinner-modal',
             'class' => 'modlib-modal',
-            'style' => 'display: none;'
-        ));
-        $o .= html_writer::start_tag('div', array('class' => 'spinner-container'));
-        $idleurl = $CFG->wwwroot.'/blocks/modlib/img/tapping.gif';
-        $o .= '<img src="'.$idleurl.'" class="spinner"  height="125">';
-        $o .= html_writer::tag('div', get_string('please_wait', 'block_modlib'), array(
+            'style' => 'display: none;',
+        ]);
+        $o .= html_writer::start_tag('div', ['class' => 'spinner-container']);
+        $idleurl = $CFG->wwwroot . '/blocks/modlib/img/tapping.gif';
+        $o .= '<img src="' . $idleurl . '" class="spinner"  height="125">';
+        $o .= html_writer::tag('div', get_string('please_wait', 'block_modlib'), [
             'id' => 'modlib-modal-msg',
-            'style' => 'margin-top: 10px;'
-        ));
+            'style' => 'margin-top: 10px;',
+        ]);
         $o .= html_writer::end_div();
         $o .= html_writer::end_div();
 
@@ -132,7 +131,7 @@ class block_modlib extends block_base {
         $o .= html_writer::empty_tag('hr');
 
         // A table with available modules.
-        $o .= html_writer::start_tag('table', array());
+        $o .= html_writer::start_tag('table', []);
 
         foreach ($sections as $section) {
             // Ignore section 0.
@@ -140,10 +139,10 @@ class block_modlib extends block_base {
                 continue;
             }
 
-            $o .= html_writer::start_tag('tr', array('class' => 'template_section', 'sectionid' => $section->id));
+            $o .= html_writer::start_tag('tr', ['class' => 'template_section', 'sectionid' => $section->id]);
             // Get the section name.
             if ($section->name == '') {
-                $sectionname = get_string('generic_sectionname', 'block_modlib') . ' '. $section->section;
+                $sectionname = get_string('generic_sectionname', 'block_modlib') . ' ' . $section->section;
             } else {
                 $sectionname = $section->name;
             }
@@ -151,25 +150,26 @@ class block_modlib extends block_base {
             // Sections delegated to a module (e.g. subsections) are installed by selecting that module instead.
             $checkbox = '';
             if (empty($section->component)) {
-                $checkbox = '<input type="checkbox" class="template_section" value="'.
-                    $section->section . '" sid ="' . $section->id.'" name="' . $sectionname.'"> ';
+                $checkbox = '<input type="checkbox" class="template_section" value="' .
+                    $section->section . '" sid ="' . $section->id . '" name="' . $sectionname . '"> ';
             }
             $o .= html_writer::tag('td', $checkbox);
-            $o .= html_writer::tag('th', $sectionname, array('colspan' => '3'));
+            $o .= html_writer::tag('th', $sectionname, ['colspan' => '3']);
             $o .= html_writer::end_tag('tr');
             foreach ($section->modules as $rawmod) {
                 // Get the module type.
-                $moduletype = $DB->get_record('modules', array('id' => $rawmod->module));
+                $moduletype = $DB->get_record('modules', ['id' => $rawmod->module]);
                 // Get the module record.
-                $module = $DB->get_record($moduletype->name, array('id' => $rawmod->instance));
+                $module = $DB->get_record($moduletype->name, ['id' => $rawmod->instance]);
 
-                $o .= html_writer::start_tag('tr', array('id' => $module->id, 'class' => 'module_row'));
+                $o .= html_writer::start_tag('tr', ['id' => $module->id, 'class' => 'module_row']);
                 $o .= html_writer::tag('td', '&nbsp;');
                 $o .= html_writer::tag('td', '<input type="checkbox" class="template_module" sid="' .
-                    $section->id.'" value="' . $module->id . '" cmid ="'.$rawmod->id . '" module_type ="' .
-                    $moduletype->name.'" name="' . $module->name . '" id="template_module_cmid' . $rawmod->id .'"> ');
-                $o .= html_writer::tag('td', '<label for="template_module_cmid' . $rawmod->id .'"><b>' . ucfirst($moduletype->name) . '</b>: '.
-                    $module->name . '</label>', array());
+                    $section->id . '" value="' . $module->id . '" cmid ="' . $rawmod->id . '" module_type ="' .
+                    $moduletype->name . '" name="' . $module->name . '" id="template_module_cmid' . $rawmod->id . '"> ');
+                $o .= html_writer::tag('td', '<label for="template_module_cmid' . $rawmod->id . '"><b>' .
+                    ucfirst($moduletype->name) . '</b>: ' .
+                    $module->name . '</label>', []);
                 $o .= html_writer::end_tag('tr');
             }
         }
@@ -186,7 +186,7 @@ class block_modlib extends block_base {
      * @return string
      * @throws coding_exception
      */
-    public function build_topics_menu() : string {
+    public function build_topics_menu(): string {
         $o = '';
 
         // Build a drop down menu to select a target topic.
@@ -198,35 +198,33 @@ class block_modlib extends block_base {
         $o .= "<form method='post'>";
 
         $title = get_string('select_section_mouseover', 'block_modlib');
-        $o .= html_writer::start_tag('button', array(
+        $o .= html_writer::start_tag('button', [
             'type' => 'button',
             'id' => 'target_topic_btn',
             'class' => 'btn dropdown-toggle btn-primary disabled',
             'data-toggle' => 'dropdown',
-            'title' => $title
-        ));
+            'title' => $title,
+        ]);
         $o .= get_string('select_section', 'block_modlib');
         $o .= html_writer::end_tag('button');
 
-        $o .= html_writer::start_tag('div', array('class' => 'dropdown-menu modlib-sections'));
+        $o .= html_writer::start_tag('div', ['class' => 'dropdown-menu modlib-sections']);
         foreach ($coursesections as $section) {
             if ($section->name == '') {
                 $sectionname = get_string('generic_sectionname', 'block_modlib') . ' ' . $section->section;
             } else {
-                $sectionname = $section->name .' ('.get_string('generic_sectionname', 'block_modlib') .
-                    ' ' . $section->section .')';
+                $sectionname = $section->name . ' (' . get_string('generic_sectionname', 'block_modlib') .
+                    ' ' . $section->section . ')';
             }
             // Whole sections and subsections can not be installed into a delegated section (e.g. a subsection).
-            $o .= html_writer::tag('a', $sectionname, array(
+            $o .= html_writer::tag('a', $sectionname, [
                 'class' => 'dropdown-item' . (empty($section->component) ? '' : ' modlib-delegated'),
-                'value' => $section->id
-            ));
+                'value' => $section->id,
+            ]);
         }
         $o .= html_writer::end_tag('div');
 
         $o .= "</form>";
         return $o;
     }
-
 }
-

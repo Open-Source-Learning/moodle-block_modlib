@@ -30,7 +30,6 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class block_modlib_edit_form extends block_edit_form {
-
     /**
      * Specific definition.
      *
@@ -50,15 +49,21 @@ class block_modlib_edit_form extends block_edit_form {
         $sql = "select c.* from {course} c join {course_categories} cc on cc.id = c.category where cc.id = '$catid'";
         $tcourses = $DB->get_records_sql($sql);
 
-        $options = array();
+        $options = [];
         $options[0] = get_string('no_selection', 'block_modlib');
         foreach ($tcourses as $tcourse) {
             $options[$tcourse->id] = $tcourse->fullname;
         }
-        $mform->addElement('select', 'config_template_course',
-            get_string('template_course', 'block_modlib'), $options);
-        $mform->setDefault('config_template_course',
-            get_config('block_modlib', 'defaulttemplate'));
+        $mform->addElement(
+            'select',
+            'config_template_course',
+            get_string('template_course', 'block_modlib'),
+            $options
+        );
+        $mform->setDefault(
+            'config_template_course',
+            get_config('block_modlib', 'defaulttemplate')
+        );
         $mform->setType('config_template_course', PARAM_RAW);
     }
 }
