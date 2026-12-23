@@ -65,6 +65,16 @@ class block_modlib extends block_base {
     }
 
     /**
+     * Get the ID of the template course, falling back to the site default until the block has been configured.
+     *
+     * @return int The course ID, or 0 if there is none or it is no longer in the template category.
+     */
+    public function get_template_course_id(): int {
+        $courseid = (int) ($this->config->template_course ?? get_config('block_modlib', 'defaulttemplate'));
+        return \block_modlib\access::is_template_course($courseid) ? $courseid : 0;
+    }
+
+    /**
      * Get the modules from the template course.
      *
      * @return string
@@ -75,13 +85,13 @@ class block_modlib extends block_base {
         global $DB;
 
         // The ID of the 'Template Course' course.
-        $libcourseid = $this->config->template_course ?? get_config('block_modlib', 'defaulttemplate');
+        $libcourseid = $this->get_template_course_id();
 
         $result = [];
         // The ID of the sections of that course.
         $sections = $DB->get_records('course_sections', ['course' => $libcourseid]);
         foreach ($sections as $section) {
-            if ($section->sequence != '' && $section->visible != 0) {
+            if (\block_modlib\access::is_offered_section($section)) {
                 // Get the modules.
                 $section->modules = $DB->get_records('course_modules', [
                     'course' => $libcourseid,
@@ -134,11 +144,6 @@ class block_modlib extends block_base {
         $o .= html_writer::start_tag('table', []);
 
         foreach ($sections as $section) {
-            // Ignore section 0.
-            if ($section->section == 0) {
-                continue;
-            }
-
             $o .= html_writer::start_tag('tr', ['class' => 'template_section', 'sectionid' => $section->id]);
             // Get the section name.
             if ($section->name == '') {

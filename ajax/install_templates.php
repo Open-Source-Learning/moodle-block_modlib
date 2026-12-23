@@ -32,18 +32,29 @@ $sectionid = required_param('sectionid', PARAM_INT);
 $type = required_param('type', PARAM_ALPHANUM);
 $blockinstanceid = required_param('blockinstanceid', PARAM_INT);
 
-$blockrecord = $DB->get_record('block_instances', ['id' => $blockinstanceid, 'blockname' => 'modlib']);
+$payload = clean_param_array($_POST['payload'] ?? [], PARAM_ALPHANUMEXT, true);
+
+$blockrecord = $DB->get_record('block_instances', ['id' => $blockinstanceid, 'blockname' => 'modlib'], '*', MUST_EXIST);
 $blockinstance = block_instance('modlib', $blockrecord);
+
+// Check everything before anything is changed.
+$courseid = $DB->get_field('course_sections', 'course', ['id' => $sectionid], MUST_EXIST);
+require_login($courseid, false, null, false, true);
+\block_modlib\access::require_can_install(
+    context::instance_by_id($blockrecord->parentcontextid),
+    $courseid,
+    $type == 'sections'
+);
 
 if ($type == 'sections') {
     try {
-        echo install_sections($sectionid, $blockinstance, $_POST['payload']);
+        echo install_sections($sectionid, $blockinstance, $payload);
     } catch (coding_exception | dml_exception | restore_controller_exception $e) {
         throw new Exception($e->getMessage());
     }
 } else {
     try {
-        echo install_modules($sectionid, $blockinstance, $_POST['payload']);
+        echo install_modules($sectionid, $blockinstance, $payload);
     } catch (
         base_plan_exception | base_setting_exception | coding_exception | dml_exception | restore_controller_exception |
         moodle_exception $e
@@ -128,14 +139,12 @@ function install_section(int $targetsid, block_base $blockinstance, int $templat
     $CFG->keeptempdirectoriesonbackup = true;
 
     // Get the section after which the new section will be installed.
-    $templatesection = $DB->get_record('course_sections', ['id' => $templatesid]);
+    $templatesection = $DB->get_record('course_sections', ['id' => $templatesid], '*', MUST_EXIST);
     $insertaftersection = $DB->get_record('course_sections', ['id' => $targetsid]);
     $course = $DB->get_record('course', ['id' => $insertaftersection->course]);
     $coursesections = $DB->get_records('course_sections', ['course' => $course->id]);
 
-    if ($templatesection->course !== $blockinstance->config->template_course) {
-        throw new Exception('Source course does not match config');
-    }
+    \block_modlib\access::require_template_section($templatesection, $blockinstance->get_template_course_id());
 
     // Sections delegated to a module (e.g. subsections) can only be installed as part of that module,
     // and regular sections can not be placed after them.
@@ -248,10 +257,9 @@ function install_module(int $sectionid, block_base $blockinstance, int $cmid, st
     $CFG->keeptempdirectoriesonbackup = true;
 
     // Backup the activity.
-    $oldcm = get_coursemodule_from_id($type, $cmid);
-    if ($oldcm->course !== $blockinstance->config->template_course) {
-        throw new Exception('Source course does not match config');
-    }
+    $oldcm = get_coursemodule_from_id($type, $cmid, 0, false, MUST_EXIST);
+    $templatesection = $DB->get_record('course_sections', ['id' => $oldcm->section], '*', MUST_EXIST);
+    \block_modlib\access::require_template_section($templatesection, $blockinstance->get_template_course_id());
 
     // Moodle does not support subsections inside other subsections.
     $targetsection = $DB->get_record('course_sections', ['id' => $sectionid]);
