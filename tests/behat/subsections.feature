@@ -90,3 +90,8 @@ Feature: Installing templates that use subsections from the module library
     And "Unit B" "activity" should exist in the "#section-2" "css_element"
     And I should see "Page in unit B" in the "Unit B" "activity"
     And "#section-4" "css_element" should not exist
+
+  Scenario: Template subsections are not offered as whole sections
+    Then "input.template_section[name='Section 1']" "css_element" should exist in the ".block_modlib" "css_element"
+    And "input.template_section[name='Unit A']" "css_element" should not exist in the ".block_modlib" "css_element"
+    And I should see "Page: Page in unit A" in the ".block_modlib" "css_element"

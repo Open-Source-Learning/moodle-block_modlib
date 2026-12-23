@@ -148,8 +148,13 @@ class block_modlib extends block_base {
                 $sectionname = $section->name;
             }
 
-            $o .= html_writer::tag('td', '<input type="checkbox" class="template_section" value="'.
-                $section->section . '" sid ="' . $section->id.'" name="' . $sectionname.'"> ');
+            // Sections delegated to a module (e.g. subsections) are installed by selecting that module instead.
+            $checkbox = '';
+            if (empty($section->component)) {
+                $checkbox = '<input type="checkbox" class="template_section" value="'.
+                    $section->section . '" sid ="' . $section->id.'" name="' . $sectionname.'"> ';
+            }
+            $o .= html_writer::tag('td', $checkbox);
             $o .= html_writer::tag('th', $sectionname, array('colspan' => '3'));
             $o .= html_writer::end_tag('tr');
             foreach ($section->modules as $rawmod) {

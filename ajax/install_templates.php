@@ -135,6 +135,11 @@ function install_section(int $targetsid, block_base $block_instance, int $templa
         throw new Exception('Source course does not match config');
     }
 
+    // Sections delegated to a module (e.g. subsections) can only be installed as part of that module.
+    if (!empty($templatesection->component)) {
+        throw new Exception('Subsections can not be used when installing a whole section');
+    }
+
     // Step 1: Backup the section modules.
     $bc = new backup_controller(backup::TYPE_1SECTION, $templatesid, backup::FORMAT_MOODLE,
         backup::INTERACTIVE_NO, backup::MODE_SAMESITE, get_admin()->id);
