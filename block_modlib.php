@@ -147,14 +147,16 @@ class block_modlib extends block_base {
                 $sectionname = $section->name;
             }
 
+            $context = context_course::instance($section->course);
+
             // Sections delegated to a module (e.g. subsections) are installed by selecting that module instead.
             $checkbox = '';
             if (empty($section->component)) {
                 $checkbox = '<input type="checkbox" class="template_section" value="' .
-                    $section->section . '" sid ="' . $section->id . '" name="' . $sectionname . '"> ';
+                    $section->section . '" sid ="' . $section->id . '" name="' . s($sectionname) . '"> ';
             }
             $o .= html_writer::tag('td', $checkbox);
-            $o .= html_writer::tag('th', $sectionname, ['colspan' => '3']);
+            $o .= html_writer::tag('th', format_string($sectionname, true, ['context' => $context]), ['colspan' => '3']);
             $o .= html_writer::end_tag('tr');
             foreach ($section->modules as $rawmod) {
                 // Get the module type.
@@ -166,10 +168,10 @@ class block_modlib extends block_base {
                 $o .= html_writer::tag('td', '&nbsp;');
                 $o .= html_writer::tag('td', '<input type="checkbox" class="template_module" sid="' .
                     $section->id . '" value="' . $module->id . '" cmid ="' . $rawmod->id . '" module_type ="' .
-                    $moduletype->name . '" name="' . $module->name . '" id="template_module_cmid' . $rawmod->id . '"> ');
+                    $moduletype->name . '" name="' . s($module->name) . '" id="template_module_cmid' . $rawmod->id . '"> ');
                 $o .= html_writer::tag('td', '<label for="template_module_cmid' . $rawmod->id . '"><b>' .
                     ucfirst($moduletype->name) . '</b>: ' .
-                    $module->name . '</label>', []);
+                    format_string($module->name, true, ['context' => $context]) . '</label>', []);
                 $o .= html_writer::end_tag('tr');
             }
         }
@@ -213,8 +215,8 @@ class block_modlib extends block_base {
             if ($section->name == '') {
                 $sectionname = get_string('generic_sectionname', 'block_modlib') . ' ' . $section->section;
             } else {
-                $sectionname = $section->name . ' (' . get_string('generic_sectionname', 'block_modlib') .
-                    ' ' . $section->section . ')';
+                $sectionname = format_string($section->name, true, ['context' => $this->page->context]) .
+                    ' (' . get_string('generic_sectionname', 'block_modlib') . ' ' . $section->section . ')';
             }
             // Whole sections and subsections can not be installed into a delegated section (e.g. a subsection).
             $o .= html_writer::tag('a', $sectionname, [
