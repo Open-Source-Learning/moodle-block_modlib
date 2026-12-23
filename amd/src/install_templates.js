@@ -3,6 +3,13 @@ define(['jquery', 'core/config', 'core/str', 'core/modal_factory', 'core/modal_e
         init: function() {
 
 // ---------------------------------------------------------------------------------------------------------------------
+            var updateTargets = function() {
+                // Whole sections and subsections can not be installed into another subsection, so do not offer those.
+                var regularOnly = $('input.template_section:checked').length !== 0 ||
+                    $('input.template_module[module_type="subsection"]:checked').length !== 0;
+                $('.modlib-sections .modlib-delegated').toggleClass('d-none', regularOnly);
+            };
+// ---------------------------------------------------------------------------------------------------------------------
             var selectModules = function() {
                 // React to changes of the section selection
                 $('.template_section').change(function() {
@@ -54,6 +61,7 @@ define(['jquery', 'core/config', 'core/str', 'core/modal_factory', 'core/modal_e
                             $('#target_topic_btn').attr('title', theString);
                         });
                     }
+                    updateTargets();
                 });
 
                 // Select single modules
@@ -63,6 +71,7 @@ define(['jquery', 'core/config', 'core/str', 'core/modal_factory', 'core/modal_e
                     } else {
                         $('#target_topic_btn').addClass('disabled');
                     }
+                    updateTargets();
                 });
             };
 // ---------------------------------------------------------------------------------------------------------------------

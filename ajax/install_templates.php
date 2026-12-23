@@ -135,8 +135,9 @@ function install_section(int $targetsid, block_base $block_instance, int $templa
         throw new Exception('Source course does not match config');
     }
 
-    // Sections delegated to a module (e.g. subsections) can only be installed as part of that module.
-    if (!empty($templatesection->component)) {
+    // Sections delegated to a module (e.g. subsections) can only be installed as part of that module,
+    // and regular sections can not be placed after them.
+    if (!empty($templatesection->component) || !empty($insertaftersection->component)) {
         throw new Exception('Subsections can not be used when installing a whole section');
     }
 
@@ -235,6 +236,12 @@ function install_module(int $sectionid, block_base $block_instance, int $cmid, s
     $oldcm = get_coursemodule_from_id($type, $cmid);
     if ($oldcm->course !== $block_instance->config->template_course) {
         throw new Exception('Source course does not match config');
+    }
+
+    // Moodle does not support subsections inside other subsections.
+    $targetsection = $DB->get_record('course_sections', array('id' => $sectionid));
+    if ($type === 'subsection' && !empty($targetsection->component)) {
+        throw new Exception('A subsection can not be installed into another subsection');
     }
 
     $bc = new backup_controller(backup::TYPE_1ACTIVITY, $cmid, backup::FORMAT_MOODLE,

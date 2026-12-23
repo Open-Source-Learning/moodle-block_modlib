@@ -216,8 +216,9 @@ class block_modlib extends block_base {
                 $sectionname = $section->name .' ('.get_string('generic_sectionname', 'block_modlib') .
                     ' ' . $section->section .')';
             }
+            // Whole sections and subsections can not be installed into a delegated section (e.g. a subsection).
             $o .= html_writer::tag('a', $sectionname, array(
-                'class' => 'dropdown-item',
+                'class' => 'dropdown-item' . (empty($section->component) ? '' : ' modlib-delegated'),
                 'value' => $section->id
             ));
         }

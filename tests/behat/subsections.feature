@@ -66,6 +66,17 @@ Feature: Installing templates that use subsections from the module library
     Then I should see "Page in section 1" in the "Existing unit" "activity"
     And I should see "Existing page" in the "Existing unit" "activity"
 
+  # Moodle does not support nesting subsections.
+  Scenario: A subsection is not offered as the target for another subsection
+    When I click on "Page: Page in section 1" "text" in the ".block_modlib" "css_element"
+    And I press "Select a topic/section where selected template(s) will be installed"
+    Then I should see "Existing unit" in the ".dropdown-menu.modlib-sections" "css_element"
+    And I press the escape key
+    And I click on "Subsection: Unit A" "text" in the ".block_modlib" "css_element"
+    And I press "Select a topic/section where selected template(s) will be installed"
+    And I should see "Topic 1" in the ".dropdown-menu.modlib-sections" "css_element"
+    And I should not see "Existing unit" in the ".dropdown-menu.modlib-sections" "css_element"
+
   Scenario: Install a whole section containing a subsection
     When I click on "input.template_section[name='Section 1']" "css_element" in the ".block_modlib" "css_element"
     And I press "Select a topic/section AFTER which the selected template(s) will be installed"
@@ -95,3 +106,7 @@ Feature: Installing templates that use subsections from the module library
     Then "input.template_section[name='Section 1']" "css_element" should exist in the ".block_modlib" "css_element"
     And "input.template_section[name='Unit A']" "css_element" should not exist in the ".block_modlib" "css_element"
     And I should see "Page: Page in unit A" in the ".block_modlib" "css_element"
+    And I click on "input.template_section[name='Section 1']" "css_element" in the ".block_modlib" "css_element"
+    And I press "Select a topic/section AFTER which the selected template(s) will be installed"
+    And I should see "Topic 1" in the ".dropdown-menu.modlib-sections" "css_element"
+    And I should not see "Existing unit" in the ".dropdown-menu.modlib-sections" "css_element"
