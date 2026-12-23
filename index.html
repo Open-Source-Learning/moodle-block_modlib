@@ -53,7 +53,7 @@
 
     <section id="install">
       <h2>Installation</h2>
-      <p>This guide describes the <code>QMPLUS-1851</code> branch, which is tested automatically on Moodle 4.5 with PHP 8.1 and 8.3, on PostgreSQL and MariaDB. The <code>master</code> branch is older and doesn't include the subsection support described here.</p>
+      <p>The block is tested automatically on Moodle 4.5 with PHP 8.1 and 8.3, on PostgreSQL and MariaDB.</p>
       <ol>
         <li>Put the code in the <code>blocks/modlib</code> folder of your Moodle site.</li>
         <li>Log in as an administrator and follow the prompts to finish the installation.</li>
@@ -61,7 +61,7 @@
       </ol>
       <p>To install with Git from the command line:</p>
 <pre><code>cd /path/to/moodle
-git clone -b QMPLUS-1851 https://github.com/Open-Source-Learning/moodle-block_modlib.git blocks/modlib
+git clone https://github.com/Open-Source-Learning/moodle-block_modlib.git blocks/modlib
 php admin/cli/upgrade.php</code></pre>
     </section>
 
