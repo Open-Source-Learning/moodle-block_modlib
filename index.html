@@ -91,13 +91,13 @@ php admin/cli/upgrade.php</code></pre>
       <ol>
         <li>Go to <em>Site administration › Plugins › Blocks › Module Library</em>.</li>
         <li>Set <strong>Course category for module templates</strong> to the category holding your template courses, and save.</li>
-        <li>The <strong>Default Template Course</strong> list now shows the courses in that category. Choose one if you want it to be preselected for teachers, and save again.</li>
+        <li>The <strong>Default Template Course</strong> list now shows the courses in that category. Choose one if you want blocks to use it until a teacher chooses another, and save again.</li>
       </ol>
       <figure>
         <a href="images/admin-settings.png"><img src="images/admin-settings.png" alt="The Module Library settings, with the category set to Course templates and the default set to Standard course template" width="1802" height="560" loading="lazy"></a>
         <figcaption>The site-wide settings.</figcaption>
       </figure>
-      <p>Only courses directly in the chosen category are offered. Courses in its subcategories aren't.</p>
+      <p>Only courses directly in the chosen category are offered. Courses in its subcategories aren't. If you move a course out of the category, blocks that use it stop offering its contents.</p>
     </section>
 
     <section id="add">
@@ -112,9 +112,7 @@ php admin/cli/upgrade.php</code></pre>
         <a href="images/configure-block.png"><img src="images/configure-block.png" alt="The Configure Module Library block window, with Standard course template chosen as the template course" width="1632" height="852" loading="lazy"></a>
         <figcaption>Choosing a template course.</figcaption>
       </figure>
-      <div class="note">
-        <p><strong>Save the block's settings even if the right course is already chosen.</strong> If the site has a default template course, the block lists its contents straight away, but nothing can be copied until you've saved the settings once.</p>
-      </div>
+      <p>If your site has a default template course, the block uses it until you choose another, so you can skip steps 3 and 4.</p>
       <div class="beside">
         <div>
           <p>The block now lists the template course. Section names are in bold, with their activities underneath.</p>
@@ -206,7 +204,7 @@ php admin/cli/upgrade.php</code></pre>
         <thead><tr><th>Setting</th><th>Where</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td>Course category for module templates</td><td>Site administration</td><td>The category whose courses can be used as template courses.</td></tr>
-          <tr><td>Default Template Course</td><td>Site administration</td><td>The template course preselected in new blocks. Only appears once a category has been saved.</td></tr>
+          <tr><td>Default Template Course</td><td>Site administration</td><td>The template course that blocks use until another is chosen. Only appears once a category has been saved.</td></tr>
           <tr><td>Template Course</td><td>Block settings</td><td>The template course this block copies from.</td></tr>
         </tbody>
       </table>
@@ -220,12 +218,12 @@ php admin/cli/upgrade.php</code></pre>
         <thead><tr><th>Capability</th><th>Needed to</th><th>Given by default to</th></tr></thead>
         <tbody>
           <tr><td><code>block/modlib:addinstance</code></td><td>Add the block to a course</td><td>Editing teachers and managers</td></tr>
-          <tr><td><code>moodle/restore:restoreactivity</code></td><td>Copy activities and subsections</td><td>Editing teachers and managers</td></tr>
-          <tr><td><code>moodle/restore:restoresection</code></td><td>Copy whole sections</td><td>Editing teachers and managers</td></tr>
+          <tr><td><code>moodle/course:manageactivities</code> and <code>moodle/restore:restoreactivity</code></td><td>Copy activities and subsections</td><td>Editing teachers and managers</td></tr>
+          <tr><td><code>moodle/course:update</code> and <code>moodle/restore:restoresection</code></td><td>Copy whole sections</td><td>Editing teachers and managers</td></tr>
         </tbody>
       </table>
       </div>
-      <p>The two restore capabilities are part of Moodle itself, and are checked in the course being copied into.</p>
+      <p>The <code>moodle/</code> capabilities are part of Moodle itself, and are checked in the course being copied into.</p>
     </section>
 
     <section id="copied">
@@ -240,11 +238,11 @@ php admin/cli/upgrade.php</code></pre>
       <h2>Troubleshooting</h2>
       <details>
         <summary>The block says "No Template selected!"</summary>
-        <p>No template course has been chosen. Configure the block and choose one. If the list is empty, ask an administrator to check the template category in the site settings.</p>
+        <p>No template course has been chosen, or the one chosen is no longer in the template category. Configure the block and choose one. If the list is empty, ask an administrator to check the template category in the site settings.</p>
       </details>
       <details>
         <summary>"Please wait…" appears, then nothing is copied</summary>
-        <p>The block doesn't show a message when copying fails. The usual cause is that its settings have never been saved: configure the block, check the template course and save. If that doesn't help, check that you have the permissions listed above, then ask an administrator to look at the server's error log.</p>
+        <p>The block doesn't show a message when copying fails. Check that you have the permissions listed above, and that the template course is still in the template category, then ask an administrator to look at the server's error log.</p>
       </details>
       <details>
         <summary>A template course isn't in the list</summary>
